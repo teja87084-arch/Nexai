@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.bak
+*.backup
+*.ui-backup
+*.before-stream.bak
+*.smooth-backup
+*.speed-backup
+.env
