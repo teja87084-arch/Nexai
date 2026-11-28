@@ -70,7 +70,11 @@ class NEXAIHandler(SimpleHTTPRequestHandler):
                 GEMMA_API,
                 data=request_data,
                 headers={
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    **(
+                        {"Authorization": "Bearer " + os.environ["GEMMA_API_KEY"]}
+                        if os.environ.get("GEMMA_API_KEY") else {}
+                    )
                 },
                 method="POST"
             )
