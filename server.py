@@ -3,7 +3,6 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import json
 import urllib.request
 import urllib.error
-import socket
 import os
 
 HOST = "0.0.0.0"
@@ -20,15 +19,33 @@ class NEXAIHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         print("[NEXAI]", format % args)
 
+    def cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header(
+            "Access-Control-Allow-Headers",
+            "Content-Type, Authorization"
+        )
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.cors_headers()
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.end_headers()
+
     def send_json(self, status, data):
         try:
             response = json.dumps(data).encode("utf-8")
 
             self.send_response(status)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header(
+                "Content-Type",
+                "application/json; charset=utf-8"
+            )
             self.send_header("Content-Length", str(len(response)))
-            self.send_header("Access-Control-Allow-Origin", "*")
+            self.cors_headers()
             self.end_headers()
+
             self.wfile.write(response)
             self.wfile.flush()
 
@@ -66,26 +83,33 @@ class NEXAIHandler(SimpleHTTPRequestHandler):
 
             request_data = json.dumps(payload).encode("utf-8")
 
+            headers = {
+                "Content-Type": "application/json"
+            }
+
+            if os.environ.get("GEMMA_API_KEY"):
+                headers["Authorization"] = (
+                    "Bearer " + os.environ["GEMMA_API_KEY"]
+                )
+
             req = urllib.request.Request(
                 GEMMA_API,
                 data=request_data,
-                headers={
-                    "Content-Type": "application/json",
-                    **(
-                        {"Authorization": "Bearer " + os.environ["GEMMA_API_KEY"]}
-                        if os.environ.get("GEMMA_API_KEY") else {}
-                    )
-                },
+                headers=headers,
                 method="POST"
             )
 
             print("[NEXAI] Sending request to Gemma...")
 
             with urllib.request.urlopen(req, timeout=300) as response:
+
                 self.send_response(200)
-                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.send_header(
+                    "Content-Type",
+                    "text/event-stream; charset=utf-8"
+                )
                 self.send_header("Cache-Control", "no-cache")
-                self.send_header("Access-Control-Allow-Origin", "*")
+                self.cors_headers()
                 self.send_header("X-Accel-Buffering", "no")
                 self.end_headers()
 
@@ -93,8 +117,10 @@ class NEXAIHandler(SimpleHTTPRequestHandler):
 
                 while True:
                     line = response.readline()
+
                     if not line:
                         break
+
                     self.wfile.write(line)
                     self.wfile.flush()
 
@@ -103,15 +129,24 @@ class NEXAIHandler(SimpleHTTPRequestHandler):
         except urllib.error.HTTPError as e:
             error = e.read().decode("utf-8", errors="replace")
             print("[NEXAI] Gemma HTTP error:", e.code, error)
-            self.send_json(502, {"error": "Gemma API error", "details": error})
+            self.send_json(
+                502,
+                {"error": "Gemma API error", "details": error}
+            )
 
         except urllib.error.URLError as e:
             print("[NEXAI] Gemma connection failed:", e)
-            self.send_json(503, {"error": "Cannot connect to Gemma server"})
+            self.send_json(
+                503,
+                {"error": "Cannot connect to Gemma server"}
+            )
 
         except TimeoutError:
             print("[NEXAI] Gemma request timed out.")
-            self.send_json(504, {"error": "Gemma request timed out"})
+            self.send_json(
+                504,
+                {"error": "Gemma request timed out"}
+            )
 
         except (BrokenPipeError, ConnectionResetError):
             print("[NEXAI] Client disconnected.")
@@ -131,6 +166,7 @@ if __name__ == "__main__":
 
     try:
         server.serve_forever()
+
     except KeyboardInterrupt:
         print("\n[NEXAI] Server stopped.")
         server.server_close()

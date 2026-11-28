@@ -1,5 +1,4 @@
-
-const API_URL = "/api/chat";
+const API_URL = "http://127.0.0.1:3000/api/chat";
 
 const promptBox = document.getElementById("prompt");
 const messagesBox = document.getElementById("messages");
