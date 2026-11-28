@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>NEXAI — Local AI</title>
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">NEX<span>AI</span></div>
+
+      <button class="new-chat" onclick="newChat()">
+        <span>＋</span> New chat
+      </button>
+
+      <div class="side-label">YOUR SPACE</div>
+      <div id="history" class="history"></div>
+
+      <div class="side-bottom">
+        <div class="version">NEXAI · LOCAL EDITION</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu" onclick="toggleSidebar()">☰</button>
+        <div class="mobile-brand">NEX<span>AI</span></div>
+      </header>
+
+      <section class="chat-area" id="chatArea">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">✳</div>
+          <h1>What can I help<br>you with?</h1>
+          <p>Your thoughts. Your AI. Your space.</p>
+
+          <div class="suggestions">
+            <button onclick="suggest('Explain artificial intelligence simply')">
+              <span>✧</span> Explain something
+            </button>
+            <button onclick="suggest('Help me write a creative story')">
+              <span>✎</span> Write something
+            </button>
+            <button onclick="suggest('Give me an interesting coding project')">
+              <span>⌘</span> Build something
+            </button>
+            <button onclick="suggest('Tell me an interesting fact')">
+              <span>◈</span> Explore ideas
+            </button>
+          </div>
+        </div>
+
+        <div id="messages" class="messages"></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <div class="composer">
+          <textarea
+            id="prompt"
+            placeholder="Message NEXAI..."
+            rows="1"
+            onkeydown="handleKey(event)"
+          ></textarea>
+
+          <button id="stopBtn" class="stop-btn" onclick="stopGeneration()" hidden>
+            ■
+          </button>
+          <button id="sendBtn" class="send-btn" onclick="sendMessage()" aria-label="Send message">
+            ↑
+          </button>
+        </div>
+        <p class="disclaimer">
+          <span class="brand-nex">NEX</span><span class="brand-ai">AI</span> · AI can make mistakes
+        </p>
+      </footer>
+    </main>
+
+  </div>
+
+  <script src="script.js?v=3"></script>
+</body>
+</html>
+
