@@ -4,11 +4,15 @@ import json
 import urllib.request
 import urllib.error
 import socket
+import os
 
-HOST = "127.0.0.1"
-PORT = 3000
+HOST = "0.0.0.0"
+PORT = int(os.environ.get("PORT", "3000"))
 
-GEMMA_API = "http://127.0.0.1:8080/v1/chat/completions"
+GEMMA_API = os.environ.get(
+    "GEMMA_API",
+    "http://127.0.0.1:8080/v1/chat/completions"
+)
 
 
 class NEXAIHandler(SimpleHTTPRequestHandler):
@@ -118,7 +122,7 @@ if __name__ == "__main__":
     server = ThreadingHTTPServer((HOST, PORT), NEXAIHandler)
     server.daemon_threads = True
 
-    print("NEXAI server running at http://127.0.0.1:3000")
+    print(f"NEXAI server running on port {PORT}")
     print("Gemma API:", GEMMA_API)
 
     try:
