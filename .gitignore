@@ -7,3 +7,5 @@ __pycache__/
 *.smooth-backup
 *.speed-backup
 .env
+gemma_proxy.key
+gemma-proxy.log
