@@ -552,3 +552,315 @@ button {
   font-size: 12px;
   cursor: pointer;
 }
+
+/* ==================================
+   NEXAI UI REDESIGN - MOBILE FIRST
+   ================================== */
+
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --text: #171717;
+  --muted: #777777;
+  --accent: #171717;
+  --border: #e7e7e9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.app {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: #fafafa;
+  border-right: 1px solid var(--border);
+}
+
+.brand {
+  letter-spacing: -1.5px;
+}
+
+.new-chat {
+  border-radius: 12px;
+  background: #fff;
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.topbar {
+  width: 100%;
+  min-height: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 0 22px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+#modelBtn {
+  flex-shrink: 0;
+  min-width: 118px;
+  max-width: 190px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 9px 13px;
+  border: 1px solid #d9d9d9;
+  border-radius: 11px;
+  background: #171717;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#modelBtn:active {
+  opacity: .8;
+}
+
+.chat-area {
+  min-height: 0;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 28px 20px;
+  overscroll-behavior: contain;
+}
+
+.welcome {
+  width: 100%;
+  max-width: 650px;
+  margin: clamp(24px, 7vh, 65px) auto 30px;
+  padding: 0 5px;
+}
+
+/* Remove unwanted cloud-like welcome symbol */
+.welcome-icon {
+  display: none !important;
+}
+
+.welcome h1 {
+  color: #171717;
+  font-size: clamp(32px, 5vw, 48px);
+  letter-spacing: -1.8px;
+  line-height: 1.15;
+}
+
+.welcome p {
+  color: #777;
+}
+
+.suggestions {
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.suggestions button {
+  min-width: 0;
+  min-height: 58px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #fff;
+  color: #292929;
+}
+
+.suggestions button:hover {
+  background: #f5f5f5;
+  border-color: #aaa;
+}
+
+.suggestions span {
+  color: #222;
+}
+
+.messages {
+  width: 100%;
+  max-width: 780px;
+  padding-bottom: 15px;
+}
+
+.message {
+  min-width: 0;
+}
+
+.message-content {
+  max-width: 92%;
+  overflow-wrap: anywhere;
+}
+
+.user .message-content {
+  background: #ededed;
+  color: #171717;
+  border: 1px solid #e5e5e5;
+}
+
+.assistant .message-content {
+  background: #fff;
+  color: #252525;
+}
+
+.composer-wrap {
+  width: 100%;
+  flex-shrink: 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid var(--border);
+}
+
+.composer {
+  width: 100%;
+  max-width: 780px;
+  min-width: 0;
+  border: 1px solid #dedede;
+  border-radius: 16px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+.composer:focus-within {
+  border-color: #999;
+  box-shadow: 0 3px 15px #0000000c;
+}
+
+.composer textarea {
+  min-width: 0;
+}
+
+.send-btn {
+  flex-shrink: 0;
+  background: #171717;
+  color: white;
+  border-radius: 12px;
+}
+
+.send-btn:hover {
+  background: #333;
+}
+
+.stop-btn {
+  flex-shrink: 0;
+}
+
+.disclaimer {
+  color: #999;
+}
+
+/* Only show generation cursor while generating */
+.message.assistant.generating .message-content::after {
+  animation: nexaiCursor .8s steps(2, start) infinite;
+}
+
+/* Responsive mobile layout */
+@media (max-width: 700px) {
+  .sidebar {
+    width: min(280px, 82vw);
+    min-width: 0;
+    padding: 22px 16px;
+    background: #fafafa;
+  }
+
+  .topbar {
+    min-height: 58px;
+    height: 58px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .mobile-brand {
+    margin-left: 5px;
+    font-size: 19px;
+  }
+
+  #modelBtn {
+    min-width: 112px;
+    max-width: 145px;
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .chat-area {
+    padding: 18px 13px;
+  }
+
+  .welcome {
+    margin: 35px auto 25px;
+  }
+
+  .welcome h1 {
+    font-size: clamp(31px, 9vw, 39px);
+    letter-spacing: -1.4px;
+  }
+
+  .welcome p {
+    font-size: 13px;
+  }
+
+  .suggestions {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 27px;
+  }
+
+  .suggestions button {
+    min-height: 65px;
+    padding: 11px 9px;
+    font-size: 11px;
+  }
+
+  .composer-wrap {
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .composer {
+    padding: 8px 9px 8px 13px;
+    border-radius: 14px;
+  }
+
+  .composer textarea {
+    font-size: 14px;
+  }
+
+  .message-content {
+    max-width: 96%;
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 650px) {
+  .welcome {
+    margin-top: 15px;
+  }
+
+  .suggestions {
+    margin-top: 18px;
+  }
+
+  .suggestions button {
+    min-height: 48px;
+  }
+}
