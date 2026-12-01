@@ -223,6 +223,8 @@ internal class InferenceEngineImpl private constructor(
             "User prompt discarded due to: ${_state.value.javaClass.simpleName}"
         }
 
+        _cancelGeneration = false
+
         try {
             Log.i(TAG, "Sending user prompt...")
             _readyForSystemPrompt = false
@@ -278,6 +280,10 @@ internal class InferenceEngineImpl private constructor(
     /**
      * Unloads the model and frees resources, or reset error states
      */
+    override fun cancelGeneration() {
+        _cancelGeneration = true
+    }
+
     override fun cleanUp() {
         _cancelGeneration = true
         runBlocking(llamaDispatcher) {

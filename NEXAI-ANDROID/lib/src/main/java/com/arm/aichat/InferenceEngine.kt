@@ -30,6 +30,9 @@ interface InferenceEngine {
      */
     fun sendUserPrompt(message: String, predictLength: Int = DEFAULT_PREDICT_LENGTH): Flow<String>
 
+    /** Stops generation without unloading the model. */
+    fun cancelGeneration()
+
     /**
      * Runs a benchmark with the specified parameters.
      */
