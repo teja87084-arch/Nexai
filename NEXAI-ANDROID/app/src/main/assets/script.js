@@ -37,6 +37,14 @@ function addMessage(role, content) {
     return body;
 }
 
+function downloadModel() {
+    if (window.NexaiAndroid) {
+        NexaiAndroid.downloadModel();
+    } else {
+        alert("Native Android bridge is unavailable.");
+    }
+}
+
 function selectModel() {
     if (window.NexaiAndroid) {
         NexaiAndroid.selectModel();
@@ -44,6 +52,16 @@ function selectModel() {
         alert("Native Android bridge is unavailable.");
     }
 }
+
+window.onModelDownloading = function() {
+    const btn = document.getElementById("modelBtn");
+    if (btn) btn.textContent = "Downloading 0%";
+};
+
+window.onModelDownloadProgress = function(percent) {
+    const btn = document.getElementById("modelBtn");
+    if (btn) btn.textContent = "Downloading " + percent + "%";
+};
 
 window.onModelLoading = function() {
     const btn = document.getElementById("modelBtn");
@@ -106,7 +124,7 @@ window.onNativeComplete = function(id) {
 window.onNativeError = function(error, id) {
     if (id === 0) {
         const btn = document.getElementById("modelBtn");
-        if (btn) btn.textContent = "Load Model";
+        if (btn) btn.textContent = "Download Model";
         addMessage("assistant", "Model error: " + error);
         return;
     }
