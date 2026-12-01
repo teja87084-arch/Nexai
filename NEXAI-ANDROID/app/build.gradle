@@ -23,6 +23,12 @@ android {
     kotlin {
         jvmToolchain(17)
     }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
 }
 
 dependencies {
