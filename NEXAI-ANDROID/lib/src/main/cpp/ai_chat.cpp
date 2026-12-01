@@ -11,6 +11,17 @@
 #include "common.h"
 #include "llama.h"
 
+static std::string g_last_model_load_error;
+
+static void nexai_log_callback(enum ggml_log_level level,
+                               const char * text,
+                               void * user_data) {
+    if (text != nullptr && level == GGML_LOG_LEVEL_ERROR) {
+        g_last_model_load_error += text;
+    }
+    aichat_android_log_callback(level, text, user_data);
+}
+
 template<class T>
 static std::string join(const std::vector<T> &values, const std::string &delim) {
     std::ostringstream str;
@@ -43,7 +54,7 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_arm_aichat_internal_InferenceEngineImpl_init(JNIEnv *env, jobject /*unused*/, jstring nativeLibDir) {
     // Set llama log handler to Android
-    llama_log_set(aichat_android_log_callback, nullptr);
+    llama_log_set(nexai_log_callback, nullptr);
 
     // Loading all CPU backend variants
     const auto *path_to_backend = env->GetStringUTFChars(nativeLibDir, 0);
@@ -60,6 +71,7 @@ extern "C"
 JNIEXPORT jint JNICALL
 Java_com_arm_aichat_internal_InferenceEngineImpl_load(JNIEnv *env, jobject, jstring jmodel_path) {
     llama_model_params model_params = llama_model_default_params();
+    g_last_model_load_error.clear();
 
     const auto *model_path = env->GetStringUTFChars(jmodel_path, 0);
     LOGd("%s: Loading model from: \n%s\n", __func__, model_path);
@@ -72,6 +84,14 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_load(JNIEnv *env, jobject, jstr
     g_model = model;
     return 0;
 }
+
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_com_arm_aichat_internal_InferenceEngineImpl_lastModelLoadError(
+        JNIEnv *env, jobject) {
+    return env->NewStringUTF(g_last_model_load_error.c_str());
+}
+
 
 static llama_context *init_context(llama_model *model, const int n_ctx = DEFAULT_CONTEXT_SIZE) {
     if (!model) {
