@@ -14,6 +14,7 @@ let activeResponseBox = null;
 let activePrompt = "";
 let activeGenerationId = 0;
 let modelLoaded = false;
+let returningUser = false;
 
 function addMessage(role, content) {
     welcome.style.display = "none";
@@ -37,6 +38,10 @@ function addMessage(role, content) {
     return body;
 }
 
+function connectModel() {
+    downloadModel();
+}
+
 function downloadModel() {
     if (window.NexaiAndroid) {
         NexaiAndroid.downloadModel();
@@ -56,6 +61,8 @@ function selectModel() {
 window.onModelDownloading = function() {
     const btn = document.getElementById("modelBtn");
     if (btn) btn.textContent = "Downloading 0%";
+    const connectBtn = document.getElementById("connectBtn");
+    if (connectBtn) connectBtn.textContent = "Downloading 0%";
 };
 
 window.onModelDownloadProgress = function(percent) {
@@ -66,12 +73,16 @@ window.onModelDownloadProgress = function(percent) {
 window.onModelLoading = function() {
     const btn = document.getElementById("modelBtn");
     if (btn) btn.textContent = "Loading...";
+    const connectBtn = document.getElementById("connectBtn");
+    if (connectBtn) connectBtn.textContent = "Loading...";
 };
 
 window.onModelReady = function() {
     modelLoaded = true;
     const btn = document.getElementById("modelBtn");
     if (btn) btn.textContent = "Model Ready";
+    const gate = document.getElementById("modelGate");
+    if (gate) gate.style.display = "none";
     addMessage("assistant", "NEXAI model loaded successfully. You can now chat offline.");
 };
 
@@ -124,7 +135,9 @@ window.onNativeComplete = function(id) {
 window.onNativeError = function(error, id) {
     if (id === 0) {
         const btn = document.getElementById("modelBtn");
-        if (btn) btn.textContent = "Download Model";
+        if (btn) btn.textContent = returningUser ? "Connect Model" : "Download Model";
+        const connectBtn = document.getElementById("connectBtn");
+        if (connectBtn) connectBtn.textContent = "Connect Model";
         addMessage("assistant", "Model error: " + error);
         return;
     }
@@ -289,3 +302,17 @@ window.addEventListener("keydown", function(event) {
 window.addEventListener("popstate", function() {
     closeSidebar();
 });
+
+
+// Show Connect Model screen on returning launches
+try {
+    if (window.NexaiAndroid && NexaiAndroid.hasDownloadedModel()) {
+        returningUser = true;
+        const gate = document.getElementById("modelGate");
+        const btn = document.getElementById("modelBtn");
+        if (gate) gate.style.display = "flex";
+        if (btn) btn.textContent = "Connect Model";
+    }
+} catch (error) {
+    console.log("Saved model check failed:", error);
+}

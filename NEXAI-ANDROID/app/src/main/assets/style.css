@@ -864,3 +864,45 @@ body {
     min-height: 48px;
   }
 }
+
+
+/* Returning user model connection screen */
+.model-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #ffffff;
+}
+.model-gate-card {
+    width: 100%;
+    max-width: 390px;
+    text-align: center;
+}
+.model-gate-card h1 {
+    font-size: 27px;
+    line-height: 1.2;
+    margin: 22px 0 12px;
+    letter-spacing: -1px;
+}
+.model-gate-card p {
+    color: #858b98;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+.model-gate-card button {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: #6658e8;
+    color: white;
+    font-weight: 700;
+}
+.model-gate-card .gate-note {
+    margin-top: 18px;
+    font-size: 12px;
+}

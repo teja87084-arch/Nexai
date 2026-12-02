@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
   <title>NEXAI — Local AI</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -33,6 +33,16 @@
         <div class="mobile-brand">NEX<span>AI</span></div>
         <button id="modelBtn" class="load-model" onclick="downloadModel()">Download Model</button>
       </header>
+
+      <div id="modelGate" class="model-gate" style="display:none">
+        <div class="model-gate-card">
+          <div class="welcome-icon">✳</div>
+          <h1>Welcome back to NEXAI</h1>
+          <p>Your local AI model is ready to connect.</p>
+          <button id="connectBtn" class="load-model" onclick="connectModel()">Connect Model</button>
+          <p class="gate-note">Offline AI · Your model stays on your device</p>
+        </div>
+      </div>
 
       <section class="chat-area" id="chatArea">
         <div class="welcome" id="welcome">
@@ -83,7 +93,7 @@
 
   </div>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
 

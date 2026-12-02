@@ -35,6 +35,12 @@ class NexaiBridge(
         "5f0264dd8197b8f96b6f363461cc9d5b7ad49284d2849c68942f43109a1252c4"
 
     @JavascriptInterface
+    fun hasDownloadedModel(): Boolean {
+        val modelFile = File(activity.filesDir, "model.gguf")
+        return modelFile.isFile && modelFile.length() > 0
+    }
+
+    @JavascriptInterface
     fun selectModel() {
         activity.runOnUiThread {
             (activity as? MainActivity)?.openModelPicker()
