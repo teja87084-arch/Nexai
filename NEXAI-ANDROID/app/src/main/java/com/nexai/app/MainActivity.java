@@ -62,10 +62,6 @@ public class MainActivity extends Activity {
             Uri uri = data.getData();
             if (uri == null) return;
 
-            webView.evaluateJavascript(
-                "window.onModelLoading && window.onModelLoading()", null
-            );
-
             executor.execute(() -> {
                 File destination = new File(getFilesDir(), "model.gguf");
 
@@ -85,8 +81,10 @@ public class MainActivity extends Activity {
                     output.flush();
 
                     runOnUiThread(() -> {
-                        Toast.makeText(this, "Model copied. Loading...", Toast.LENGTH_SHORT).show();
-                        bridge.loadModel(destination.getAbsolutePath());
+                        Toast.makeText(this, "Qwen model copied. Tap Connect Model.", Toast.LENGTH_LONG).show();
+                        webView.evaluateJavascript(
+                            "window.onQwenSelected && window.onQwenSelected()", null
+                        );
                     });
 
                 } catch (Exception e) {

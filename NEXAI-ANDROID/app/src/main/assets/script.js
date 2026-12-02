@@ -39,14 +39,17 @@ function addMessage(role, content) {
 }
 
 function connectModel() {
-    downloadModel();
-}
-
-function downloadModel() {
-    if (window.NexaiAndroid) {
-        NexaiAndroid.downloadModel();
-    } else {
+    if (!window.NexaiAndroid) {
         alert("Native Android bridge is unavailable.");
+        return;
+    }
+
+    if (NexaiAndroid.hasDownloadedModel()) {
+        const btn = document.getElementById("connectBtn");
+        if (btn) btn.textContent = "Connecting...";
+        NexaiAndroid.connectSavedModel();
+    } else {
+        selectModel();
     }
 }
 
@@ -65,9 +68,16 @@ window.onModelDownloading = function() {
     if (connectBtn) connectBtn.textContent = "Downloading 0%";
 };
 
-window.onModelDownloadProgress = function(percent) {
+
+window.onQwenSelected = function() {
+    returningUser = true;
+    const gate = document.getElementById("modelGate");
     const btn = document.getElementById("modelBtn");
-    if (btn) btn.textContent = "Downloading " + percent + "%";
+    const connectBtn = document.getElementById("connectBtn");
+
+    if (gate) gate.style.display = "flex";
+    if (btn) btn.textContent = "Connect Model";
+    if (connectBtn) connectBtn.textContent = "Connect Model";
 };
 
 window.onModelLoading = function() {

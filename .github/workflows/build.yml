@@ -41,6 +41,7 @@ jobs:
 
       - name: Checkout llama.cpp
         run: |
+          rm -rf NEXAI-ANDROID/llama.cpp
           git init NEXAI-ANDROID/llama.cpp
           git -C NEXAI-ANDROID/llama.cpp remote add origin https://github.com/ggerganov/llama.cpp.git
           git -C NEXAI-ANDROID/llama.cpp fetch --depth 1 origin 8e23278c7c36f4429fb237467d50e2935a91e655
