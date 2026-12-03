@@ -69,6 +69,13 @@ window.onModelDownloading = function() {
 };
 
 
+window.onModelDownloadProgress = function(percent) {
+    const btn = document.getElementById("modelBtn");
+    const connectBtn = document.getElementById("connectBtn");
+    if (btn) btn.textContent = "Downloading " + percent + "%";
+    if (connectBtn) connectBtn.textContent = "Downloading " + percent + "%";
+};
+
 window.onQwenSelected = function() {
     returningUser = true;
     const gate = document.getElementById("modelGate");

@@ -14,6 +14,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
+import java.net.URL
+import java.net.HttpURLConnection
 
 class NexaiBridge(
     private val activity: Activity,
@@ -45,8 +48,72 @@ class NexaiBridge(
 
     @JavascriptInterface
     fun selectModel() {
-        activity.runOnUiThread {
-            (activity as? MainActivity)?.openModelPicker()
+        scope.launch(Dispatchers.IO) {
+            val destination = File(activity.filesDir, "model.gguf")
+            val temporary = File(activity.filesDir, "model.gguf.part")
+            var connection: HttpURLConnection? = null
+
+            try {
+                notifyJs("window.onModelDownloading && window.onModelDownloading()")
+
+                connection = (URL(
+                    "https://huggingface.co/Mwkwk/nexai-models/resolve/main/Qwen3.5-9B-Uncensored-Q4.gguf"
+                ).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 30000
+                    readTimeout = 60000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "NEXAI-Android")
+                }
+
+                connection.connect()
+
+                if (connection.responseCode != 200) {
+                    throw Exception("Download failed: HTTP ${connection.responseCode}")
+                }
+
+                val total = connection.contentLengthLong
+                var downloaded = 0L
+                var lastPercent = -1
+
+                connection.inputStream.use { input ->
+                    FileOutputStream(temporary).use { output ->
+                        val buffer = ByteArray(1024 * 1024)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count == -1) break
+                            output.write(buffer, 0, count)
+                            downloaded += count
+
+                            if (total > 0) {
+                                val percent = ((downloaded * 100) / total).toInt()
+                                if (percent != lastPercent) {
+                                    lastPercent = percent
+                                    notifyJs("window.onModelDownloadProgress && window.onModelDownloadProgress($percent)")
+                                }
+                            }
+                        }
+                        output.fd.sync()
+                    }
+                }
+
+                if (downloaded < 1_000_000_000L) {
+                    throw Exception("Downloaded file is incomplete.")
+                }
+
+                if (destination.exists()) destination.delete()
+                if (!temporary.renameTo(destination)) {
+                    throw Exception("Could not save downloaded model.")
+                }
+
+                notifyJs("window.onQwenSelected && window.onQwenSelected()")
+
+            } catch (e: Exception) {
+                temporary.delete()
+                val error = e.message ?: "Qwen download failed"
+                notifyJs("window.onNativeError && window.onNativeError(${JSONObject.quote(error)}, 0)")
+            } finally {
+                connection?.disconnect()
+            }
         }
     }
 
