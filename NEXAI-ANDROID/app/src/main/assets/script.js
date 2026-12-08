@@ -76,7 +76,7 @@ window.onModelDownloadProgress = function(percent) {
     if (connectBtn) connectBtn.textContent = "Downloading " + percent + "%";
 };
 
-window.onQwenSelected = function() {
+window.onModelSelected = function() {
     returningUser = true;
     const gate = document.getElementById("modelGate");
     const btn = document.getElementById("modelBtn");

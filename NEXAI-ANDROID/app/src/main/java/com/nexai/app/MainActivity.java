@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
             if (uri == null) return;
 
             executor.execute(() -> {
-                File destination = new File(getFilesDir(), "model.gguf");
+                File destination = new File(getFilesDir(), "gemma-2b.gguf");
 
                 try (
                     InputStream input = getContentResolver().openInputStream(uri);
@@ -81,9 +81,9 @@ public class MainActivity extends Activity {
                     output.flush();
 
                     runOnUiThread(() -> {
-                        Toast.makeText(this, "Qwen model copied. Tap Connect Model.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Gemma model copied. Tap Connect Model.", Toast.LENGTH_LONG).show();
                         webView.evaluateJavascript(
-                            "window.onQwenSelected && window.onQwenSelected()", null
+                            "window.onModelSelected && window.onModelSelected()", null
                         );
                     });
 

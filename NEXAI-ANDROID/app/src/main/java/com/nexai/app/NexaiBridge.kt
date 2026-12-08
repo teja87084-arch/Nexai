@@ -29,16 +29,16 @@ class NexaiBridge(
 
     @JavascriptInterface
     fun hasDownloadedModel(): Boolean {
-        val modelFile = File(activity.filesDir, "model.gguf")
+        val modelFile = File(activity.filesDir, "gemma-2b.gguf")
         return modelFile.isFile && modelFile.length() > 0
     }
 
     @JavascriptInterface
     fun connectSavedModel() {
         scope.launch {
-            val modelFile = File(activity.filesDir, "model.gguf")
+            val modelFile = File(activity.filesDir, "gemma-2b.gguf")
             if (!modelFile.isFile || modelFile.length() == 0L) {
-                notifyJs("window.onNativeError && window.onNativeError('Saved Qwen model not found. Select the model again.', 0)")
+                notifyJs("window.onNativeError && window.onNativeError('Saved Gemma model not found. Download the model again.', 0)")
                 return@launch
             }
             notifyJs("window.onModelLoading && window.onModelLoading()")
@@ -49,15 +49,15 @@ class NexaiBridge(
     @JavascriptInterface
     fun selectModel() {
         scope.launch(Dispatchers.IO) {
-            val destination = File(activity.filesDir, "model.gguf")
-            val temporary = File(activity.filesDir, "model.gguf.part")
+            val destination = File(activity.filesDir, "gemma-2b.gguf")
+            val temporary = File(activity.filesDir, "gemma-2b.gguf.part")
             var connection: HttpURLConnection? = null
 
             try {
                 notifyJs("window.onModelDownloading && window.onModelDownloading()")
 
                 connection = (URL(
-                    "https://huggingface.co/Mwkwk/nexai-models/resolve/main/Qwen3.5-9B-Uncensored-Q4.gguf"
+                    "https://huggingface.co/Mwkwk/NEXAI-Default-Model/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf"
                 ).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 30000
                     readTimeout = 60000
@@ -96,7 +96,7 @@ class NexaiBridge(
                     }
                 }
 
-                if (downloaded < 1_000_000_000L) {
+                if (downloaded < 1_500_000_000L) {
                     throw Exception("Downloaded file is incomplete.")
                 }
 
@@ -105,11 +105,11 @@ class NexaiBridge(
                     throw Exception("Could not save downloaded model.")
                 }
 
-                notifyJs("window.onQwenSelected && window.onQwenSelected()")
+                notifyJs("window.onModelSelected && window.onModelSelected()")
 
             } catch (e: Exception) {
                 temporary.delete()
-                val error = e.message ?: "Qwen download failed"
+                val error = e.message ?: "Gemma download failed"
                 notifyJs("window.onNativeError && window.onNativeError(${JSONObject.quote(error)}, 0)")
             } finally {
                 connection?.disconnect()
