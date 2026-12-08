@@ -9,3 +9,4 @@ __pycache__/
 .env
 gemma_proxy.key
 gemma-proxy.log
+NEXAI-ANDROID/app/google-services.json

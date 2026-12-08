@@ -1,6 +1,8 @@
 package com.nexai.app
 
 import android.app.Activity
+import android.os.Bundle
+import com.google.firebase.analytics.FirebaseAnalytics
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import com.arm.aichat.AiChat
@@ -25,6 +27,9 @@ class NexaiBridge(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val engine by lazy {
         AiChat.getInferenceEngine(activity.applicationContext)
+    }
+    private val analytics by lazy {
+        FirebaseAnalytics.getInstance(activity.applicationContext)
     }
 
     @JavascriptInterface
@@ -106,6 +111,7 @@ class NexaiBridge(
                 }
 
                 notifyJs("window.onModelSelected && window.onModelSelected()")
+                analytics.logEvent("gemma_download_completed", Bundle())
 
             } catch (e: Exception) {
                 temporary.delete()
@@ -135,6 +141,7 @@ class NexaiBridge(
                 }
 
                 notifyJs("window.onModelReady && window.onModelReady()")
+                analytics.logEvent("gemma_model_loaded", Bundle())
 
             } catch (e: Exception) {
                 android.util.Log.e("NEXAI", "Model loading failed", e)
@@ -148,6 +155,7 @@ class NexaiBridge(
 
     @JavascriptInterface
     fun sendPrompt(message: String, predictLength: Int, generationId: Int) {
+        analytics.logEvent("chat_message_sent", Bundle())
         scope.launch {
             try {
                 engine.sendUserPrompt(message, predictLength).collect { token ->
